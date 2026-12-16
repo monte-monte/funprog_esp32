@@ -1,0 +1,174 @@
+menu "Funprog config"
+
+  if IDF_TARGET_ESP32S2
+
+    choice FUNPROG_BOARD
+    
+      prompt "Select your board"
+      default FUNPROG_BOARD_CNLOHR
+      
+      config FUNPROG_BOARD_CNLOHR
+        bool "cnlohr's programmer rev.1"
+      
+      config FUNPROG_BOARD_CNLOHR_V2
+        bool "cnlohr's programmer rev.2"
+
+      config FUNPROG_BOARD_S2MINI
+        bool "ESP32-S2 Mini"
+        
+    endchoice
+
+  endif
+
+  config FUNPROG_SWDIO_PIN
+    int "SWDIO pin" if !FUNPROG_BOARD_CNLOHR && !FUNPROG_BOARD_CNLOHR_V2
+    default 27 if IDF_TARGET_ESP32
+    default 6 if IDF_TARGET_ESP32S2
+    default 6 if IDF_TARGET_ESP32S3
+    default 5 if IDF_TARGET_ESP32C2
+    default 10 if IDF_TARGET_ESP32C3
+    default 10 if IDF_TARGET_ESP32C5
+    default 10 if IDF_TARGET_ESP32C6
+
+  config FUNPROG_SWDIO_PU_PIN
+    int "SWDIO pull-up pin" if !FUNPROG_BOARD_CNLOHR && !FUNPROG_BOARD_CNLOHR_V2
+    default 26 if IDF_TARGET_ESP32
+    default 9 if IDF_TARGET_ESP32S2
+    default 9 if IDF_TARGET_ESP32S3
+    default 4 if IDF_TARGET_ESP32C2
+    default 8 if IDF_TARGET_ESP32C3
+    default 8 if IDF_TARGET_ESP32C5
+    default 8 if IDF_TARGET_ESP32C6
+
+  config FUNPROG_SWCLK_PIN
+    int "SWCLK pin" if !FUNPROG_BOARD_CNLOHR && !FUNPROG_BOARD_CNLOHR_V2
+    default 25 if IDF_TARGET_ESP32
+    default 4 if IDF_TARGET_ESP32S2
+    default 7 if IDF_TARGET_ESP32S3
+    default 6 if IDF_TARGET_ESP32C2
+    default 9 if IDF_TARGET_ESP32C3
+    default 9 if IDF_TARGET_ESP32C5
+    default 9 if IDF_TARGET_ESP32C6
+
+  config FUNPROG_SWCLK_PU_PIN
+    int "SWCLK pull-up pin" if !FUNPROG_BOARD_CNLOHR && !FUNPROG_BOARD_CNLOHR_V2
+    default 18 if IDF_TARGET_ESP32
+    default 8 if IDF_TARGET_ESP32S2
+    default 8 if IDF_TARGET_ESP32S3
+    default -1 if IDF_TARGET_ESP32C2
+    default -1 if IDF_TARGET_ESP32C3
+    default -1 if IDF_TARGET_ESP32C5
+    default -1 if IDF_TARGET_ESP32C6
+
+  config FUNPROG_VDD3V3_EN_PIN
+    int "3.3V output control pin" if !FUNPROG_BOARD_CNLOHR && !FUNPROG_BOARD_CNLOHR_V2
+    default 22 if IDF_TARGET_ESP32
+    default 11 if IDF_TARGET_ESP32S2
+    default 11 if IDF_TARGET_ESP32S3
+    default -1 if IDF_TARGET_ESP32C2
+    default -1 if IDF_TARGET_ESP32C3
+    default -1 if IDF_TARGET_ESP32C5
+    default -1 if IDF_TARGET_ESP32C6
+
+  config FUNPROG_VDD5V_EN_PIN
+    int "5V output control pin" if !FUNPROG_BOARD_CNLOHR && !FUNPROG_BOARD_CNLOHR_V2
+    default 23 if IDF_TARGET_ESP32
+    default 12 if IDF_TARGET_ESP32S2
+    default 12 if IDF_TARGET_ESP32S3
+    default -1 if IDF_TARGET_ESP32C2
+    default -1 if IDF_TARGET_ESP32C3
+    default -1 if IDF_TARGET_ESP32C5
+    default -1 if IDF_TARGET_ESP32C6
+
+  config FUNPROG_LED_PIN
+    int "Status LED pin" if !FUNPROG_BOARD_CNLOHR && !FUNPROG_BOARD_CNLOHR_V2
+    default 15 if IDF_TARGET_ESP32
+    default -1 if IDF_TARGET_ESP32S2
+    default 15 if IDF_TARGET_ESP32S3
+    default -1 if IDF_TARGET_ESP32C2
+    default -1 if IDF_TARGET_ESP32C3
+    default -1 if IDF_TARGET_ESP32C5
+    default -1 if IDF_TARGET_ESP32C6
+
+  config FUNPROG_RGB_PIN
+    int "RGB LED pin" if !FUNPROG_BOARD_CNLOHR && !FUNPROG_BOARD_CNLOHR_V2
+    default -1 if IDF_TARGET_ESP32
+    default 14 if IDF_TARGET_ESP32S2
+    default 48 if IDF_TARGET_ESP32S3
+    default -1 if IDF_TARGET_ESP32C2
+    default -1 if IDF_TARGET_ESP32C3
+    default -1 if IDF_TARGET_ESP32C5
+    default -1 if IDF_TARGET_ESP32C6
+
+  config FUNPROG_MULTI1_PIN
+    int "Multi1/CDC TX pin" if !FUNPROG_BOARD_CNLOHR && !FUNPROG_BOARD_CNLOHR_V2
+    depends on IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3
+    default 1 if IDF_TARGET_ESP32S2
+    default 1 if IDF_TARGET_ESP32S3
+
+  config FUNPROG_MULTI2_PIN
+    int "Multi2/CDC RX pin" if !FUNPROG_BOARD_CNLOHR && !FUNPROG_BOARD_CNLOHR_V2
+    depends on IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3
+    default 2 if IDF_TARGET_ESP32S2
+    default 2 if IDF_TARGET_ESP32S3
+
+  config FUNPROG_ENABLE_USB
+    bool "Enable USB transport"
+    depends on IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3
+    default y
+
+  config FUNPROG_ENABLE_SERIAL
+    bool "Enable Serial transport"
+    depends on IDF_TARGET_ESP32 || IDF_TARGET_ESP32C2 || IDF_TARGET_ESP32C3 || IDF_TARGET_ESP32C5 || IDF_TARGET_ESP32C6
+    default y
+
+  config FUNPROG_ENABLE_WEBSOCKET
+    bool "Enable WebSocket transport"
+    imply HTTPD_WS_SUPPORT
+    default y
+  
+  if FUNPROG_ENABLE_WEBSOCKET
+
+    config FUNPROG_HOSTNAME
+      string "Hostname"
+      default "funprog"
+
+    config FUNPROG_WEBSOCKET_LABEL
+      string "Custom label"
+      default ""
+
+  endif
+
+  config FUNPROG_ENABLE_RGB
+    bool "Enable RGB support"
+    default y if IDF_TARGET_ESP32S2
+    default n
+
+  if FUNPROG_ENABLE_RGB
+
+    choice FUNPROG_RGB_DRIVER
+      prompt "Choose a driver"
+      default FUNPROG_RGB_SPI
+
+      config FUNPROG_RGB_SPI
+        bool "SPI with DMA"
+
+      config FUNPROG_RGB_RMT
+        bool "RMT peripheral"
+    endchoice
+
+  endif
+
+  config FUNPROG_ENABLE_DEBUG
+    bool "Enable debug print"
+    default n
+
+  if FUNPROG_ENABLE_USB
+    config FUNPROG_ENABLE_CDC
+      bool "Enable CDC UART"
+      depends on IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3
+      imply TINYUSB_CDC_ENABLED
+      default y
+  endif
+
+endmenu
