@@ -8,9 +8,9 @@ And here it is - available for all common ESP32 chips, supports UART, Websocket 
 
 ## To use
 
-Precompiled binaries for every tested version of ESP32 are located in [bin](./bin). You can flash them using ``esptool.py`` or [ESPUtil](https://github.com/cpq/esputil) or any other method you know and comfortable with. Or you can flash this firmware from your browser [here](./browser_flashing/)
+Precompiled binaries for every tested version of ESP32 are located in [bin](./bin). Instructions for flashing them onto your board and information about default pinouts can be find in [bin/README.md](./bin/README.md).
 
-Different boards have different default pinout, you chan check it in [bin/README.md](./bin/README.md).
+You can also flash one of precompiled binaries directly from your browser (yes now even with Firefox) using [ESP Launchpad](https://espressif.github.io/esp-launchpad/?flashConfigURL=https://raw.githubusercontent.com/monte-monte/funprog_esp32/refs/heads/master/bin/esp_launchpad_config.toml).
 
 - Connect SWDIO and SWCLK (if needed) pins to your target chip.
 - Connect SWDIO with 10K resistor to either 3.3V or to pin designated as ``SWDIO_PU_PIN``.

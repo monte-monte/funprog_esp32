@@ -1,58 +1,40 @@
 esp_toml_version = 1.0
 
-# This should be a publicly accessible URL of the file server where your firmware binaries are available for download
-firmware_images_url = "https://github.com/monte-monte/funprog_esp32/raw/refs/heads/master/bin/"
+firmware_images_url = "https://raw.githubusercontent.com/monte-monte/funprog_esp32/refs/heads/master/bin/"
 
-#Optional, (can also be omitted, default value is false. This setting can be used as a global level for all apps, if they support multi part images which can be flashed at different addresses. However you can override this setting at app level as well, as per the app image config)
 multipart = false
 
-# Apps that you support and for which the binaries are available to publish. You can have multiple apps as a comma separated list
-# The launch pad UI will automatically show these Apps in the available apps dropdown
-# There should be a config section per listed App
 supported_apps = ["esp32funprog", "esp32funprog-debug"]
 
-# Optional: This should be a publicly accessible URL of the application configuration markdown file
-# The markdown file will display the application configuration.
-# It might include details such as the revisions of esp-idf, esp-matter, etc. or any other application configuration
-config_readme_url = "https://raw.github.com/monte-monte/funprog_esp32/refs/heads/master/bin/README.md"
+config_readme_url = "https://raw.githubusercontent.com/monte-monte/funprog_esp32/refs/heads/master/bin/README.md"
 
 [esp32funprog]
-# ESP32 Chipsets for which you have a supported Firmware App. Define a property for each supported chipset in the given format.
 chipsets = ["ESP32", "ESP32-S3", "ESP32-C2", "ESP32-C3", "ESP32-C6", "ESP32-S2",]
-# Configure the name of the binary file
 image.esp32 = "esp32/funprog_esp32.bin"
 image.esp32-s3 = "esp32s3/funprog_esp32s3.bin"
 image.esp32-c2 = "esp32c2/funprog_esp32c2.bin"
 image.esp32-c3 = "esp32c3/funprog_esp32c3.bin"
 image.esp32-c6 = "esp32c6/funprog_esp32c6.bin"
 
-# Optional: Set development board for chip model.
 developKits.esp32-s2 = ["esp32-s2-cnlohr1", "esp32-s2-cnlohr2", "esp32-s2-generic"]
 
-# Optional: Configure the name of the image file for development board. Under this configuration, image.esp32-s3 will become invalid..
 image.esp32-s2-cnlohr1 = "esp32s2/cnlohr_v1/funprog_esp32s2.bin"
-image.esp32-s2-cnlohr2 = "esp32s2/cnlohr_v1/funprog_esp32s2.bin"
+image.esp32-s2-cnlohr2 = "esp32s2/cnlohr_v2/funprog_esp32s2.bin"
 image.esp32-s2-generic = "esp32s2/generic/funprog_esp32s2.bin"
 
 [esp32funprog-debug]
-# ESP32 Chipsets for which you have a supported Firmware App. Define a property for each supported chipset in the given format.
 chipsets = ["ESP32", "ESP32-S3", "ESP32-C2", "ESP32-C3", "ESP32-C6", "ESP32-S2",]
-# Configure the name of the binary file
-image.esp32 = "esp32/funprog_esp32.bin"
+image.esp32 = "esp32/funprog_esp32_debig.bin"
 image.esp32-s3 = "esp32s3/funprog_esp32s3_debug.bin"
 image.esp32-c2 = "esp32c2/funprog_esp32c2_debug.bin"
 image.esp32-c3 = "esp32c3/funprog_esp32c3_debug.bin"
 image.esp32-c6 = "esp32c6/funprog_esp32c6_debug.bin"
 
-# Optional: Set development board for chip model.
 developKits.esp32-s2 = ["esp32-s2-cnlohr1", "esp32-s2-cnlohr2", "esp32-s2-generic"]
 
-# Optional: Configure the name of the image file for development board. Under this configuration, image.esp32-s3 will become invalid..
 image.esp32-s2-cnlohr1 = "esp32s2/cnlohr_v1/funprog_esp32s2_debug.bin"
-image.esp32-s2-cnlohr2 = "esp32s2/cnlohr_v1/funprog_esp32s2_debug.bin"
+image.esp32-s2-cnlohr2 = "esp32s2/cnlohr_v2/funprog_esp32s2_debug.bin"
 image.esp32-s2-generic = "esp32s2/generic/funprog_esp32s2_debug.bin"
 
-# Optional: A brief introduction to this app.
 description = "ESP32 funprog"
-# Optional: URL of the Markdown file for additional information about the app
-readme.text = "https://github.com/monte-monte/funprog_esp32/"
+readme.text = "https://raw.githubusercontent.com/monte-monte/funprog_esp32/refs/heads/master/README.md"
