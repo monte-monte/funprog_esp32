@@ -1,4 +1,8 @@
-# Flashing a precompiled binary
+# ESP32 funprog
+
+[Main README](https://github.com/monte-monte/funprog_esp32/)
+
+## Flashing a precompiled binary
 
 Each subfolder contains versions for chips that were tested with default settings. You can use [ESP Launchpad](https://espressif.github.io/esp-launchpad/?flashConfigURL=https://raw.githubusercontent.com/monte-monte/funprog_esp32/refs/heads/master/bin/esp_launchpad_config.toml) to write them to your board directly from your browser. Or you can use any of available desktop programs, like [ESPUtil](https://github.com/cpq/esputil) or esptool for example:
 
