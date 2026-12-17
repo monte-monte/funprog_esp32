@@ -23,15 +23,17 @@
 
 #define IF_NAME "websocket_if"
 
+#define FUNPROG_WIFI_CONNECT_TIMEOUT 10000
 #define WIFI_CONNECTED_BIT BIT0
 #define WIFI_FAIL_BIT BIT1
 
 static const int WIFI_RETRY_ATTEMPT = 3;
 static int wifi_retry_count = 0;
+static uint8_t wifi_started = 0;
+static uint8_t wifi_has_ip = 0;
 
 QueueHandle_t wifi_q;
 
-static uint8_t wifi_started = 0;
 static esp_event_handler_instance_t ip_event_handler;
 static esp_event_handler_instance_t wifi_event_handler;
 static EventGroupHandle_t s_wifi_event_group = NULL;
@@ -59,6 +61,7 @@ static void wifi_connection_task(void * arg)
 		switch (ctx.cmd)
 		{
 		case WIFI_CMD_CONNECT_AUTO:
+			if (wifi_has_ip) break;
 			if (wifi_started) wifi_stop();
 			wifi_start(NULL, NULL, 1);
 			break;
@@ -116,6 +119,7 @@ static void ip_event_cb(void *arg, esp_event_base_t event_base, int32_t event_id
 #endif
 		
 		wifi_retry_count = 0;
+		wifi_has_ip = 1;
 		xEventGroupSetBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
 		break;
 	case (IP_EVENT_STA_LOST_IP):
@@ -127,10 +131,27 @@ static void ip_event_cb(void *arg, esp_event_base_t event_base, int32_t event_id
 	}
 }
 
-void wifi_init()
+esp_err_t wifi_init()
 {
+	esp_err_t ret = esp_netif_init();
+
+	if (ret != ESP_OK) {
+		FUN_PRINTF_DEBUG("Failed to initialize TCP/IP network stack\n");
+		return ret;
+	}
+
+	if (websocket_if == NULL) {
+		websocket_if = esp_netif_create_default_wifi_sta();
+		if (websocket_if == NULL) {
+			FUN_PRINTF_DEBUG("Failed to create default WiFi STA interface\n");
+			return ESP_FAIL;
+		}
+	}
+
 	wifi_q = xQueueCreate(3, sizeof(wifi_ctx_t));
 	xTaskCreate(wifi_connection_task, "wifi_connection", 4096, NULL, 5, NULL);
+
+	return ESP_OK;
 }
 
 static void wifi_event_cb(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data)
@@ -147,7 +168,10 @@ static void wifi_event_cb(void *arg, esp_event_base_t event_base, int32_t event_
 		break;
 	case (WIFI_EVENT_STA_START):
 		FUN_PRINTF_DEBUG("Wi-Fi started, connecting to AP...\n");
-		esp_wifi_connect();
+		esp_err_t ret = esp_wifi_connect();
+		if (ret != ESP_OK) {
+      FUN_PRINTF_DEBUG("Couldn't start connection process. %s\n", esp_err_to_name(ret));
+    }
 		break;
 	case (WIFI_EVENT_STA_STOP):
 		FUN_PRINTF_DEBUG("Wi-Fi stopped\n");
@@ -179,24 +203,19 @@ esp_err_t wifi_start(char* ssid, char* password, uint8_t save)
 {
 	if (wifi_started) return ESP_OK;
 
-	esp_err_t ret = esp_netif_init();
-	if (ret != ESP_OK) {
-		FUN_PRINTF_DEBUG("Failed to initialize TCP/IP network stack\n");
-		return ret;
-	}
-	if (websocket_if == NULL) {
-		websocket_if = esp_netif_create_default_wifi_sta();
-		if (websocket_if == NULL) {
-			FUN_PRINTF_DEBUG("Failed to create default WiFi STA interface\n");
-			return ESP_FAIL;
-		}
-	}
 	wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
-	ret = esp_wifi_init(&cfg);
+
+	esp_err_t ret = esp_wifi_init(&cfg);
 	if (ret != ESP_OK) {
 		FUN_PRINTF_DEBUG("Failed to initialize WiFi.\n");
 		return ret;
 	}
+
+	ret = esp_wifi_set_mode(WIFI_MODE_STA);
+	if (ret != ESP_OK) {
+		FUN_PRINTF_DEBUG("Failed to set WiFi mode: %d\n", ret);
+	}
+
 	wifi_config_t wifi_config = {0};
 
 	if (ssid) {
@@ -220,11 +239,6 @@ esp_err_t wifi_start(char* ssid, char* password, uint8_t save)
 	}
 
 	esp_wifi_set_ps(WIFI_PS_NONE); // default is WIFI_PS_MIN_MODEM
-	ret = esp_wifi_set_mode(WIFI_MODE_STA);
-	FUN_PRINTF_DEBUG("6\n");
-	if (ret != ESP_OK) {
-		FUN_PRINTF_DEBUG("Failed to set WiFi mode: %d\n", ret);
-	}
 
 	s_wifi_event_group = xEventGroupCreate();
 
@@ -237,7 +251,6 @@ esp_err_t wifi_start(char* ssid, char* password, uint8_t save)
 	if (ret != ESP_OK) {
 		FUN_PRINTF_DEBUG("Failed to register IP event: %s\n", esp_err_to_name(ret));
 	}
-	FUN_PRINTF_DEBUG("7\n");
 	FUN_PRINTF_DEBUG("Connecting to Wi-Fi network: %s\n", wifi_config.sta.ssid);
 	ret = esp_wifi_start();
 	if (ret != ESP_OK) {
@@ -247,7 +260,7 @@ esp_err_t wifi_start(char* ssid, char* password, uint8_t save)
 	}
 
 	EventBits_t bits = xEventGroupWaitBits(s_wifi_event_group, WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
-	                                      pdFALSE, pdFALSE, portMAX_DELAY);
+	                                      pdFALSE, pdFALSE, pdMS_TO_TICKS(FUNPROG_WIFI_CONNECT_TIMEOUT));
 
 	if (bits & WIFI_CONNECTED_BIT) {
 		FUN_PRINTF_DEBUG("Connected to Wi-Fi network: %s\n", wifi_config.sta.ssid);
@@ -266,30 +279,27 @@ esp_err_t wifi_start(char* ssid, char* password, uint8_t save)
 
 esp_err_t wifi_stop()
 {
+	esp_err_t ret = esp_event_handler_instance_unregister(IP_EVENT, ESP_EVENT_ANY_ID, ip_event_handler);
+	ret = esp_event_handler_instance_unregister(WIFI_EVENT, ESP_EVENT_ANY_ID, wifi_event_handler);
+
 	if (s_wifi_event_group)
 	{
 		vEventGroupDelete(s_wifi_event_group);
 		s_wifi_event_group = NULL;
 	}
 
-	esp_err_t ret = esp_wifi_stop();
+	ret = esp_wifi_stop();
 	if (ret == ESP_ERR_WIFI_NOT_INIT) {
 		FUN_PRINTF_DEBUG("Wi-Fi stack not initialized\n");
 		return ret;
 	}
 
-	esp_wifi_disconnect();
-
-	ret = esp_event_handler_instance_unregister(IP_EVENT, ESP_EVENT_ANY_ID, ip_event_handler);
-	ret = esp_event_handler_instance_unregister(WIFI_EVENT, ESP_EVENT_ANY_ID, wifi_event_handler);
 	ip_event_handler = NULL;
 	wifi_event_handler = NULL;
 
 	ret = esp_wifi_deinit();
-	ret = esp_wifi_clear_default_wifi_driver_and_handlers(websocket_if);
-	esp_netif_destroy(websocket_if);
-
 	wifi_started = 0;
+	wifi_retry_count = 0;
 
 	return ESP_OK;
 }

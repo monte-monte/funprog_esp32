@@ -57,7 +57,7 @@ typedef struct custom_ws_frame_static {
 	uint8_t payload[268];
 } custom_ws_frame_static_t;
 
-void wifi_init();
+esp_err_t wifi_init();
 void wifi_please_start(wifi_ctx_t * ctx);
 void wifi_please_stop(uint8_t forget);
 esp_err_t wifi_start(char* ssid, char* password, uint8_t save);

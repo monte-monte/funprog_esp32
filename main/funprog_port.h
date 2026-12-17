@@ -180,27 +180,27 @@ static void VendorCommand( const char* buffer, int16_t len )
 		{
 			if (buffer[0] == 'W')
 			{
-        FUN_PRINTF_DEBUG("WiFi Stop\n");
+				FUN_PRINTF_DEBUG("WiFi Stop\n");
 				wifi_please_stop(1);
 			}
-      else
-      {
-        FUN_PRINTF_DEBUG("WiFi Stop and forget\n");
-        wifi_please_stop(0);
-      }
+			else
+			{
+				FUN_PRINTF_DEBUG("WiFi Stop and forget\n");
+				wifi_please_stop(0);
+			}
 		}
 		if (len < 3) return;
 		if (len > 99) return;
 
-    wifi_ctx_t new_ctx;
-    new_ctx.cmd = WIFI_CMD_CONNECT;
+		wifi_ctx_t new_ctx;
+		new_ctx.cmd = WIFI_CMD_CONNECT;
 		memset(new_ctx.ssid, 0, sizeof(new_ctx.ssid));
 		memset(new_ctx.pwd, 0, sizeof(new_ctx.pwd));
-    
+
 		char * p = strstr(buffer+2, ":");
 		uint8_t to_copy = (uint32_t)p-((uint32_t)buffer+2);
 		
-    if (!to_copy || to_copy > sizeof(new_ctx.ssid)) return;
+		if (!to_copy || to_copy > sizeof(new_ctx.ssid)) return;
 
 		memcpy(new_ctx.ssid, buffer+2, to_copy);
 
@@ -214,10 +214,10 @@ static void VendorCommand( const char* buffer, int16_t len )
 		FUN_PRINTF_DEBUG("ssid: %s\n", new_ctx.ssid);
 		FUN_PRINTF_DEBUG("password: %s, length: %d\n", new_ctx.pwd, strlen(new_ctx.pwd));
 		
-    if (buffer[0] == 'w') new_ctx.save = 0;
+		if (buffer[0] == 'w') new_ctx.save = 0;
 		else if (buffer[0] == 'W') new_ctx.save = 1;
 
-    wifi_please_start(&new_ctx);
+		wifi_please_start(&new_ctx);
 		return;
 	}
 #endif
@@ -247,7 +247,7 @@ static void VendorCommand( const char* buffer, int16_t len )
 				FUN_PRINTF_DEBUG("Error (%s) saving settings to NVS!", esp_err_to_name(err));
 			}
 		};
-    return;
+		return;
 	}
 	else if( len > 1 && (buffer[0] == 'l' || buffer[0] == 'L') )
 	{
@@ -267,7 +267,7 @@ static void VendorCommand( const char* buffer, int16_t len )
 				FUN_PRINTF_DEBUG("Error (%s) saving brightness settings to NVS!\n", esp_err_to_name(err));
 			}
 		}
-    return;
+		return;
 	}
 
 	if( len > 128 ) return;
@@ -298,6 +298,6 @@ static void VendorCommand( const char* buffer, int16_t len )
 static void ExitProgrammer()
 {
 	FUN_PRINTF_DEBUG("ExitProgrammer\n");
-  esp_event_post(FUNPROG_EVENT, FUNPROG_EVENT_PROGRAMMER_EXIT, NULL, 0, portMAX_DELAY);
+	esp_event_post(FUNPROG_EVENT, FUNPROG_EVENT_PROGRAMMER_EXIT, NULL, 0, portMAX_DELAY);
 }
 #endif

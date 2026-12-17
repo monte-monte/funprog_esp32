@@ -30,6 +30,7 @@ void programmer_event_handler(void * arg, esp_event_base_t event_base, int32_t e
 {
   if (event_base == FUNPROG_EVENT && event_id == FUNPROG_EVENT_PROGRAMMER_EXIT)
   {
+    FUN_PRINTF_DEBUG("Programmer not busy anymore\n");
     programmer_busy = 0;
 #if (defined(WEB_INTERFACE) && WEB_INTERFACE==1) || (defined(WEBSOCKET_INTERFACE) && WEBSOCKET_INTERFACE==1)
     wifi_please_start(NULL);
@@ -270,4 +271,4 @@ read_bytes:
 		}
 	}
 }
-#endif	
+#endif

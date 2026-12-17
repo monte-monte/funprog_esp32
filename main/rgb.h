@@ -8,9 +8,13 @@
 #include "led_strip.h"
 #include "funprog_config.h"
 #include "pindefs.h"
+#include "sdkconfig.h"
 
+#if !defined(CONFIG_FUNPROG_RGB_RMT)
 #define RGB_USE_SPI 1
-// #define RGB_USE_RMT 1
+#else
+#define RGB_USE_RMT 1
+#endif
 
 #if RGB_USE_SPI && RGB_USE_RMT
 #error "Select only one RGB LED driver"
