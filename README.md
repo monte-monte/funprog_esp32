@@ -93,3 +93,9 @@ These settings are set in IDF menuconfig:
 You can build a version with hardcoded WiFi credentials, but by default they are left blank. To connect a freshly programmed ESP32 to your network, you need to use this command ``minichlink -kX W:ssid:password``. By using ``W`` (capitl letter) argument, you instruct ESP32 to connect to a WiFi and save credentials in flash for subsequent use. If you want to connect only once and not save ssid and password use ``w`` option instead.
 
 To disconnect from WiFi do ``minichlink -kX w``, to also erase the credentials from memory use ``minichlink -kX W`` command.
+
+If you're using UART version, you need to add ``-C funprog -c s:/dev/ttyUSB0`` part to minichlink command, because it can't automatically detect serial port that ESP32 is attached to. So do ``minichlink -C funprog -c s:/dev/ttyUSB0 -kX W:ssid:password`` (put your actual path to a serial).
+
+**Warning** If you don't want your WiFi credentials to be saved in terminal's history, add a space before minichlink command.
+
+If your ssid/password contain spaces or other strange characters, type this part like this ``'W:strange ssid name:password'``. (Thanks Bogdan!)
