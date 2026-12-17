@@ -133,6 +133,7 @@ static void ip_event_cb(void *arg, esp_event_base_t event_base, int32_t event_id
 
 esp_err_t wifi_init()
 {
+  FUN_PRINTF_DEBUG("WiFi init...");
 	esp_err_t ret = esp_netif_init();
 
 	if (ret != ESP_OK) {
@@ -149,8 +150,20 @@ esp_err_t wifi_init()
 	}
 
 	wifi_q = xQueueCreate(3, sizeof(wifi_ctx_t));
-	xTaskCreate(wifi_connection_task, "wifi_connection", 4096, NULL, 5, NULL);
 
+	if (wifi_q == NULL)
+	{
+		FUN_PRINTF_DEBUG("Failed to register wifi connect queue\n");
+		return ESP_FAIL;
+	}
+
+	if (xTaskCreate(wifi_connection_task, "wifi_connection", 4096, NULL, 5, NULL) != pdPASS)
+	{
+		FUN_PRINTF_DEBUG("Failed to create WiFi connect task\n");
+		return ESP_FAIL;
+	}
+
+	FUN_PRINTF_DEBUG("done\n");
 	return ESP_OK;
 }
 

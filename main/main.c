@@ -565,7 +565,7 @@ void storage_init()
 void app_main(void)
 {
 #if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32C5) || defined(CONFIG_IDF_TARGET_ESP32C6)
-  esp_efuse_write_field_bit(ESP_EFUSE_DIS_USB_SERIAL_JTAG_ROM_PRINT);
+	esp_efuse_write_field_bit(ESP_EFUSE_DIS_USB_SERIAL_JTAG_ROM_PRINT);
 #endif
 
 	storage_init();
@@ -583,6 +583,10 @@ void app_main(void)
 	ESP_LOGI("Main", "Programmer Setup");
 
 	programmer_setup();
+
+#if (defined(WEB_INTERFACE) && WEB_INTERFACE==1) || (defined(WEBSOCKET_INTERFACE) && WEBSOCKET_INTERFACE==1)
+	wifi_init();
+#endif
 
 #if defined(CONFIG_USB_OTG_SUPPORTED) && CONFIG_USB_OTG_SUPPORTED==1
 	g_SandboxStruct = &sandbox_mode;
@@ -620,11 +624,10 @@ void app_main(void)
 #endif
 	
 #if (defined(WEB_INTERFACE) && WEB_INTERFACE==1) || (defined(WEBSOCKET_INTERFACE) && WEBSOCKET_INTERFACE==1)
+	vTaskDelay(pdMS_TO_TICKS(100));
 #if defined(WEBSOCKET_INTERFACE) && WEBSOCKET_INTERFACE==1
 	webserver_init();
 #endif
-	wifi_init();
-	vTaskDelay(pdMS_TO_TICKS(100));
 
 	if( !programmer_busy )
 	{
