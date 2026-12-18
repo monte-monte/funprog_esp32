@@ -22,6 +22,9 @@ image.esp32-s2-cnlohr1 = "esp32s2/cnlohr_v1/funprog_esp32s2.bin"
 image.esp32-s2-cnlohr2 = "esp32s2/cnlohr_v2/funprog_esp32s2.bin"
 image.esp32-s2-generic = "esp32s2/generic/funprog_esp32s2.bin"
 
+description = "ESP32 funprog"
+readme.text = "https://raw.githubusercontent.com/monte-monte/funprog_esp32/refs/heads/master/README.md"
+
 [esp32funprog-debug]
 chipsets = ["ESP32", "ESP32-S3", "ESP32-C2", "ESP32-C3", "ESP32-C6", "ESP32-S2",]
 image.esp32 = "esp32/funprog_esp32_debig.bin"
@@ -36,5 +39,5 @@ image.esp32-s2-cnlohr1 = "esp32s2/cnlohr_v1/funprog_esp32s2_debug.bin"
 image.esp32-s2-cnlohr2 = "esp32s2/cnlohr_v2/funprog_esp32s2_debug.bin"
 image.esp32-s2-generic = "esp32s2/generic/funprog_esp32s2_debug.bin"
 
-description = "ESP32 funprog"
+description = "ESP32 funprog with debug prints"
 readme.text = "https://raw.githubusercontent.com/monte-monte/funprog_esp32/refs/heads/master/README.md"
