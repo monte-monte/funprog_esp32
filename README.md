@@ -24,11 +24,11 @@ You can also flash one of precompiled binaries directly from your browser (yes n
 
 Now you need to use ``minichlink`` from [ch32fun](https://github.com/cnlohr/ch32fun/) repo. If you use a USB version (ESP32-S2 or ESP32-S3) it will autodetect a programmer when you run it, for example with ``minichlink -i``. To use it with ESP32 that use UART you need to point minchlink to a serial device your OS assigned to your board, like this: 
 
-- ``minichlink -c funprog -C s:/dev/ttyUSB0`` on Linux
-- ``minichlink -c funprog -C s:COM12`` on Windows
-- ``minichlink -c funprog -C S:/dev/tty.usbserial-*`` on MacOS
+- ``minichlink -C funprog -c s:/dev/ttyUSB0`` on Linux
+- ``minichlink -C funprog -c s:COM12`` on Windows
+- ``minichlink -C funprog -c S:/dev/tty.usbserial-*`` on MacOS
 
-To use it via network with a Websocket transport use this: ``minichlink -c funprog -C w:192.168.0.0`` (use an actual IP of your board), or ``minichlink -c funprog -C w:funprog.local`` to leverage the MDNS, or try ``minichlink -c funprogw`` to let it auto discover all funprogs on your network.
+To use it via network with a Websocket transport use this: ``minichlink -C funprog -c w:192.168.0.0`` (use an actual IP of your board), or ``minichlink -C funprog -c w:funprog.local`` to leverage the MDNS, or try ``minichlink -C funprogw`` to let it auto discover all funprogs on your network.
 
 ### Deguggin using USB
 
@@ -96,6 +96,8 @@ To disconnect from WiFi do ``minichlink -kX w``, to also erase the credentials f
 
 If you're using UART version, you need to add ``-C funprog -c s:/dev/ttyUSB0`` part to minichlink command, because it can't automatically detect serial port that ESP32 is attached to. So do ``minichlink -C funprog -c s:/dev/ttyUSB0 -kX W:ssid:password`` (put your actual path to a serial).
 
-**Warning** If you don't want your WiFi credentials to be saved in terminal's history, add a space before minichlink command.
-
 If your ssid/password contain spaces or other strange characters, type this part like this ``'W:strange ssid name:password'``. (Thanks Bogdan!)
+
+### **Warning**
+
+If you don't want your WiFi credentials to be saved in terminal's history, add a space before the minichlink command.
