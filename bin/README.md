@@ -17,8 +17,10 @@ esptool.py --chip esp32 -b 460800 --before default_reset --after hard-reset writ
 |ESP32    |IO27 |IO25 |IO26         |IO18         |IO22        |IO23      |IO15      |-      |IO22         |
 |ESP32-S2 |IO6  |IO4  |IO9          |IO8          |IO11        |IO12      |-         |IO14   |IO43         |
 |ESP32-S3 |IO6  |IO7  |IO9          |IO8          |IO11        |IO12      |IO15      |IO48   |IO43         |
-|ESP32-C2 |IO5  |IO6  |IO4          |-            |-           |-         |-         |-      |IO8          |
+|ESP32-C2 |IO3  |IO0  |IO4          |-            |-           |-         |-         |-      |IO8          |
 |ESP32-C3 |IO10 |IO9  |IO8          |-            |-           |-         |-         |-      |IO21         |
 |ESP32-C6 |IO10 |IO9  |IO8          |-            |-           |-         |-         |-      |IO16         |
 
-### Settings
+### Configs
+
+ESP32-C2 build uses 26MHz crystal option, to support ESP8684-WROOM-01C modules.

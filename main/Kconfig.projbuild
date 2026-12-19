@@ -25,7 +25,7 @@ menu "Funprog config"
     default 27 if IDF_TARGET_ESP32
     default 6 if IDF_TARGET_ESP32S2
     default 6 if IDF_TARGET_ESP32S3
-    default 5 if IDF_TARGET_ESP32C2
+    default 3 if IDF_TARGET_ESP32C2
     default 10 if IDF_TARGET_ESP32C3
     default 10 if IDF_TARGET_ESP32C5
     default 10 if IDF_TARGET_ESP32C6
@@ -43,9 +43,9 @@ menu "Funprog config"
   config FUNPROG_SWCLK_PIN
     int "SWCLK pin" if !FUNPROG_BOARD_CNLOHR && !FUNPROG_BOARD_CNLOHR_V2
     default 25 if IDF_TARGET_ESP32
-    default 4 if IDF_TARGET_ESP32S2
+    default 10 if IDF_TARGET_ESP32S2
     default 7 if IDF_TARGET_ESP32S3
-    default 6 if IDF_TARGET_ESP32C2
+    default 0 if IDF_TARGET_ESP32C2
     default 9 if IDF_TARGET_ESP32C3
     default 9 if IDF_TARGET_ESP32C5
     default 9 if IDF_TARGET_ESP32C6

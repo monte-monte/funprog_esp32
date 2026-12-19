@@ -462,6 +462,7 @@ static void SetProtocolSpeed( struct SWIOState * state, enum ProtocolSpeed speed
 			state->t1coeff = SWD_T2;
 			break;
 
+		case PROTOCOL_SPEED_CUSTOM:
 		case PROTOCOL_SPEED_LOW:
 			state->t1coeff = SWD_T3;
 			break;

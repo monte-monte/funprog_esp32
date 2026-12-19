@@ -40,36 +40,36 @@ void programmer_event_handler(void * arg, esp_event_base_t event_base, int32_t e
 
 void programmer_setup()
 {
-	REG_WRITE( IO_MUX_REG(SWIO_PIN), 1<<FUN_IE_S | 1<<FUN_PU_S | 1<<FUN_DRV_S );  //Additional pull-up, 10mA drive.  Optional: 10k pull-up resistor. This is the actual SWIO.
-	REG_WRITE( IO_MUX_REG(SWCLK_PIN), 1<<FUN_IE_S | 1<<FUN_PU_S | 1<<FUN_DRV_S );  //Additional pull-up, 10mA drive.  Optional: 10k pull-up resistor. This is the actual SWCLK.
+	REG_WRITE( IO_MUX_REG(SWIO_PIN), 1UL<<FUN_IE_S | 1UL<<FUN_PU_S | 1UL<<FUN_DRV_S );  //Additional pull-up, 10mA drive.  Optional: 10k pull-up resistor. This is the actual SWIO.
+	REG_WRITE( IO_MUX_REG(SWCLK_PIN), 1UL<<FUN_IE_S | 1UL<<FUN_PU_S | 1UL<<FUN_DRV_S );  //Additional pull-up, 10mA drive.  Optional: 10k pull-up resistor. This is the actual SWCLK.
 #if defined(VDD3V3_EN_PIN)
-	REG_WRITE( IO_MUX_REG(VDD3V3_EN_PIN), 1<<FUN_IE_S | 1<<FUN_PD_S | 3<<FUN_DRV_S );  //VCC for part 40mA drive.
-	pinmaskpower = 1<<VDD3V3_EN_PIN;
+	REG_WRITE( IO_MUX_REG(VDD3V3_EN_PIN), 1UL<<FUN_IE_S | 1UL<<FUN_PD_S | 3<<FUN_DRV_S );  //VCC for part 40mA drive.
+	pinmaskpower = 1UL<<VDD3V3_EN_PIN;
 #endif
 #if defined(VDD5V_EN_PIN)
-	REG_WRITE( IO_MUX_REG(VDD5V_EN_PIN), 1<<FUN_IE_S | 1<<FUN_PD_S | 3<<FUN_DRV_S );  //5V for part 40mA drive.
-	pinmaskpower |= 1<<VDD5V_EN_PIN;
+	REG_WRITE( IO_MUX_REG(VDD5V_EN_PIN), 1UL<<FUN_IE_S | 1UL<<FUN_PD_S | 3<<FUN_DRV_S );  //5V for part 40mA drive.
+	pinmaskpower |= 1UL<<VDD5V_EN_PIN;
 #endif
 
 #if defined(SWIO_PU_PIN)
-	REG_WRITE( IO_MUX_REG(SWIO_PU_PIN), 1<<FUN_IE_S | 1<<FUN_PU_S | 1<<FUN_DRV_S );
-	GPIO_SET = 1<<SWIO_PU_PIN;
-	GPIO_ENABLE_SET = 1<<SWIO_PU_PIN;
+	REG_WRITE( IO_MUX_REG(SWIO_PU_PIN), 1UL<<FUN_IE_S | 1UL<<FUN_PU_S | 1UL<<FUN_DRV_S );
+	GPIO_SET = 1UL<<SWIO_PU_PIN;
+	GPIO_ENABLE_SET = 1UL<<SWIO_PU_PIN;
 #endif
 
 #if defined(SWCLK_PU_PIN)
-	REG_WRITE( IO_MUX_REG(SWCLK_PU_PIN), 1<<FUN_IE_S | 1<<FUN_PU_S | 1<<FUN_DRV_S );
-	GPIO_SET = 1<<SWCLK_PU_PIN;
-	GPIO_ENABLE_SET = 1<<SWCLK_PU_PIN;
+	REG_WRITE( IO_MUX_REG(SWCLK_PU_PIN), 1UL<<FUN_IE_S | 1UL<<FUN_PU_S | 1UL<<FUN_DRV_S );
+	GPIO_SET = 1UL<<SWCLK_PU_PIN;
+	GPIO_ENABLE_SET = 1UL<<SWCLK_PU_PIN;
 #endif
 
 #if defined(LED_PIN)
-	GPIO_ENABLE_SET = 1<<LED_PIN;
+	GPIO_ENABLE_SET = 1UL<<LED_PIN;
 #endif
 
 	memset( &state, 0, sizeof( state ) );
-	state.pinmaskD = 1<<SWIO_PIN;
-	state.pinmaskC = 1<<SWCLK_PIN;
+	state.pinmaskD = 1UL<<SWIO_PIN;
+	state.pinmaskC = 1UL<<SWCLK_PIN;
 
 	GPIO_SET = pinmaskpower;
 	GPIO_ENABLE_SET = pinmaskpower;
@@ -79,7 +79,7 @@ void programmer_setup()
 
 #if defined(UPDI_SUPPORT) && UPDI_SUPPORT
 	memset( &updi, 0, sizeof( updi ) );
-	updi.pinmask = ( 1<<SWIO_PIN );
+	updi.pinmask = ( 1UL<<SWIO_PIN );
 	updi.pinmaskpower = pinmaskpower;
 	GPIO_SET = state.pinmaskD;
 	GPIO_ENABLE_SET = state.pinmaskD;
@@ -95,10 +95,10 @@ void programmer_setup()
 void teardown()
 {
 	// Power-Down
-	GPIO_CLEAR = 1<<SWIO_PIN;
-	GPIO_SET = 1<<SWIO_PIN;
+	GPIO_CLEAR = 1UL<<SWIO_PIN;
+	GPIO_SET = 1UL<<SWIO_PIN;
 	GPIO_CLEAR = pinmaskpower;
-	GPIO_CLEAR = 1<<SWIO_PU_PIN;
+	GPIO_CLEAR = 1UL<<SWIO_PU_PIN;
 }
 
 #if defined(USB_HID_INTERFACE) && USB_HID_INTERFACE==1
